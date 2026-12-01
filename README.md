@@ -8,7 +8,7 @@ response for SOC L1-level security analysis.
 - **Attacker:** Kali Linux (Nmap, Metasploit, NetExec)
 - **Target:** Windows 11 with Sysmon + Wazuh agent
 - **Network:** Isolated VirtualBox Host-only network
-
+![Network diagram](docs/networkdiagram.png)
 ## What's in this repo
 - `/incident-reports` - Full write-ups of each simulated attack and its detection
 - `/screenshots` - Supporting evidence from Kali and Wazuh
