@@ -50,6 +50,7 @@ service creation and correctly mapped it to MITRE ATT&CK T1543.003.
   - Service Type: user mode service, demand start
   - Payload: obfuscated, Base64-encoded, Gzip-compressed PowerShell command,
     executed in memory with a hidden window (fileless execution technique)
+    ![Service creation alert](../screenshots/wazuh-service-creation.png)
 
 ## MITRE ATT&CK Mapping
 - **T1543.003** - Create or Modify System Process: Windows Service (primary
