@@ -84,20 +84,23 @@ rule severity and actual impact is itself a noteworthy finding.
   - Windows Defender's own platform update process (`MpCmdRun.exe`)
   - PowerShell's built-in `__PSScriptPolicyTest_` artifact, created on every
     PowerShell session start
-- **Sysmon network connection logging (Event ID 3) was not active**, verified
-  by a 7-day, unfiltered search returning zero results. The SwiftOnSecurity
-  Sysmon configuration in use does not enable `<NetworkConnect>` monitoring
-  by default. This removed the clearest potential signal (the C2 callback
-  to Kali on port 4444) from the investigation.
+- **Sysmon network connection logging (Event ID 3) was confirmed active on
+  the endpoint** (verified locally via `Get-WinEvent`), but these events did
+  not appear in Wazuh's alert search. Root cause: Wazuh's default ruleset has
+  no generic rule that converts a plain network connection event into a
+  visible alert; only connections matching a specific rule (known-bad IPs,
+  flagged ports, etc.) are surfaced. This means the C2 callback to Kali on
+  port 4444 was captured by Sysmon but remained invisible in the dashboard
+  until a custom rule was written for it (see Phase 4).
 - **The confirmed detection came from the Windows System event log (Service
   Control Manager, Event ID 7045), not from Sysmon.** This highlights the
   value of monitoring multiple log sources rather than relying on a single
   telemetry stream for lateral movement detection.
 
 ## Recommendation
-- Enable `<NetworkConnect>` monitoring in the Sysmon configuration to capture
-  outbound connections, particularly to non-standard high ports, closing the
-  C2 visibility gap identified above.
+- Write a custom Wazuh rule to alert on outbound connections to uncommon
+  high ports (e.g., 4444, a common Metasploit default), since Sysmon already
+  captures this telemetry but Wazuh's default ruleset does not surface it.
 - Tune or add rules to flag newly created services with randomly-generated
   names or services whose `ImagePath` contains obfuscated/encoded PowerShell
   commands, since this is a well-known lateral movement signature.
