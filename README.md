@@ -27,6 +27,12 @@ response for SOC L1-level security analysis.
      UAC remote restriction, Defender/Tamper Protection) to obtain a
      Meterpreter session; detected by Wazuh via Windows service-creation
      telemetry, mapped to MITRE T1543.003
+4. [Detection engineering: custom Wazuh rules](incident-reports/03-detection-engineering-custom-rules.md)
+   - Wrote and validated two custom rules against live attack reproduction:
+     obfuscated/encoded PowerShell execution (T1027) and service creation
+     with a randomly-generated name (T1543.003). A third rule, targeting
+     outbound C2 connections on port 4444, was thoroughly investigated but
+     left unresolved and documented as an open finding.
 
 ## Skills demonstrated
 - SIEM configuration and administration (Wazuh manager, indexer, dashboard,
@@ -38,21 +44,32 @@ response for SOC L1-level security analysis.
 - Alert triage, including correct identification of multiple false positives
 - Investigation of Windows privilege/security controls (UAC, Defender,
   Tamper Protection)
+- Custom Wazuh rule writing (XML), including rule-dependency chains and
+  syntax validation
 - Incident documentation and reporting
 
 ## Lessons learned
-- Several Sysmon-based alerts in the attack window turned out to be unrelated
-  background activity (a scheduled task, a Defender update, and a benign
-  PowerShell artifact), reinforcing the importance of verifying context
-  before classifying an alert as malicious.
-- Sysmon's default network-connection logging (Event ID 3) was not enabled
-  in this lab's configuration, which removed a key detection signal and is
-  being addressed in a later phase.
+- Several Sysmon-based alerts in an attack window can turn out to be
+  unrelated background activity (a scheduled task, a Defender update, a
+  benign PowerShell artifact), reinforcing the importance of verifying
+  context before classifying an alert as malicious.
+- Raw telemetry existing on an endpoint does not automatically mean a SIEM
+  will alert on it; Sysmon correctly logged network connection events, but
+  Wazuh's default ruleset had no rule to surface them, and even a custom
+  rule written for this did not fire after extensive troubleshooting,
+  which is documented as an open gap.
 - The clearest detection of the Metasploit attack came from the Windows
   System event log (Service Control Manager, Event 7045) rather than
   Sysmon, highlighting the value of monitoring multiple log sources.
+- XML errors in Wazuh's custom rule files can fail silently: the manager
+  starts normally with no visible error while quietly dropping the
+  malformed file's rules. Validating with `xmllint --noout` after any
+  manual edit catches this immediately.
 
 ## Next steps
-- Custom Wazuh detection rules for the patterns found in this project
+- Investigate the unresolved port-4444 detection gap further, or add
+  Windows Firewall logging as an alternative source for outbound
+  connection visibility
 - Atomic Red Team test coverage mapped to MITRE ATT&CK
-- Sysmon network connection logging
+- Package the project for final presentation (polished README, LinkedIn
+  write-up)
