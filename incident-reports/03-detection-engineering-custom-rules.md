@@ -32,7 +32,7 @@ specifically flagged this combination of indicators.
 **Test:** Executed `powershell.exe -enc <base64>` on the Windows 11 target.
 **Result:** Confirmed firing (rule level 13), correctly captured the full
 command line and matched MITRE T1027 (Obfuscated Files or Information).
-![Rule 100103 firing](../screenshots/rule-100103-alert.png)
+![Rule 100103 firing](../screenshots/rule-100103-expanded.png)
 
 ### Rule 100104 - Service created with randomly-generated name
 ```xml
@@ -59,7 +59,7 @@ target.
 service name (`WJkSldrKKyYzMyDe`) and the obfuscated PowerShell payload in
 the service's image path. Matched MITRE T1543.003 (Create or Modify System
 Process: Windows Service).
-![Rule 100104 firing](../screenshots/rule-100104-alert.png)
+![Rule 100104 firing](../screenshots/rule-100104-expanded.png)
 
 ### Rule 100100 - Outbound connection to port 4444 (unresolved)
 ```xml
