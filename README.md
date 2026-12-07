@@ -33,6 +33,11 @@ response for SOC L1-level security analysis.
      with a randomly-generated name (T1543.003). A third rule, targeting
      outbound C2 connections on port 4444, was thoroughly investigated but
      left unresolved and documented as an open finding.
+5. [Atomic Red Team — Expanded MITRE ATT&CK Technique Coverage](incident-reports/04-atomic-red-team-technique-coverage.md)
+   - Simulated scheduled-task persistence (T1053.005) and LSASS credential
+     dumping (T1003.001); wrote a new custom detection rule for the former
+     and documented an OS-level security control (LSASS Protected Process
+     Light) blocking the latter before it reached the SIEM.
 
 ## Skills demonstrated
 - SIEM configuration and administration (Wazuh manager, indexer, dashboard,
@@ -43,9 +48,12 @@ response for SOC L1-level security analysis.
 - MITRE ATT&CK mapping
 - Alert triage, including correct identification of multiple false positives
 - Investigation of Windows privilege/security controls (UAC, Defender,
-  Tamper Protection)
+  Tamper Protection, LSASS Protected Process Light)
 - Custom Wazuh rule writing (XML), including rule-dependency chains and
   syntax validation
+- MITRE ATT&CK technique simulation using Atomic Red Team
+- Distinguishing generic/low-confidence detections from technique-specific,
+  high-confidence custom rules
 - Incident documentation and reporting
 
 ## Lessons learned
@@ -65,11 +73,18 @@ response for SOC L1-level security analysis.
   starts normally with no visible error while quietly dropping the
   malformed file's rules. Validating with `xmllint --noout` after any
   manual edit catches this immediately.
+- Not every blocked attack produces a SIEM alert - some are stopped by the
+  OS itself before any loggable event occurs (e.g. LSASS Protected Process
+  Light silently refusing a credential-dump attempt), and recognizing that
+  distinction matters as much as writing detection rules.
+- Native Windows audit events (e.g. scheduled task creation, Event ID 4698)
+  aren't enabled by default outside a domain environment, so SIEM
+  visibility depends on underlying audit policy configuration, not just
+  rule-writing.
 
 ## Next steps
 - Investigate the unresolved port-4444 detection gap further, or add
   Windows Firewall logging as an alternative source for outbound
   connection visibility
-- Atomic Red Team test coverage mapped to MITRE ATT&CK
 - Package the project for final presentation (polished README, LinkedIn
   write-up)
