@@ -82,9 +82,7 @@ response for SOC L1-level security analysis.
   visibility depends on underlying audit policy configuration, not just
   rule-writing.
 
-## Next steps
+## Future Work (Optional)
 - Investigate the unresolved port-4444 detection gap further, or add
   Windows Firewall logging as an alternative source for outbound
   connection visibility
-- Package the project for final presentation (polished README, LinkedIn
-  write-up)
